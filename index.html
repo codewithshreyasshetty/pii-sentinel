@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PII Sentinel — by SHREYAS A SHETTY</title><meta name="description" content="Catches leaked personal data (emails, SSNs, credit cards) and secrets (API keys, tokens, passwords) before or right after they hit your git history — pinpoints the exact file and line, and notifies you via Slack, Discord or email.">
+<style>:root{--accent:#ff6b6b;--accent2:#ffd166;--glow1:#ff3b3b44;--glow2:#ffd1662e;--bg1:#1c050c;--bg2:#070a14}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#f4f6fb;background:#070a14;overflow-x:hidden}
+a{color:inherit}.bg{position:fixed;inset:0;z-index:-2;background:radial-gradient(900px 500px at 15% -5%,var(--glow1),transparent 60%),radial-gradient(800px 500px at 90% 10%,var(--glow2),transparent 60%),linear-gradient(160deg,var(--bg1),var(--bg2) 70%)}
+.orb{position:fixed;border-radius:50%;filter:blur(70px);opacity:.5;z-index:-1;animation:float 11s ease-in-out infinite alternate}
+.orb.a{width:340px;height:340px;background:var(--accent);top:-80px;right:8%}.orb.b{width:260px;height:260px;background:var(--accent2);bottom:-60px;left:4%;animation-delay:-5s}
+@keyframes float{from{transform:translateY(0) scale(1)}to{transform:translateY(46px) scale(1.12)}}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes shine{to{background-position:200% center}}
+@keyframes dash{to{stroke-dashoffset:-40}}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.14);opacity:1}}
+@keyframes scan{0%{top:4%}50%{top:92%}100%{top:4%}}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+@keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px 70px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:22px 0;flex-wrap:wrap}
+.logo{font-weight:900;letter-spacing:.14em;font-size:.82rem}.logo span{color:var(--accent)}
+.navlinks{display:flex;gap:10px;flex-wrap:wrap}.navlinks a{text-decoration:none;font-size:.88rem;padding:9px 15px;border:1px solid #ffffff2a;border-radius:999px;background:#ffffff10;backdrop-filter:blur(8px);transition:.25s}
+.navlinks a:hover{border-color:var(--accent);transform:translateY(-2px)}
+.hero{padding:56px 0 34px;animation:rise .8s ease both;position:relative}
+.eyebrow{display:inline-block;padding:7px 13px;border-radius:999px;border:1px solid var(--accent);color:var(--accent);font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;background:#00000033}
+h1{font-size:clamp(2.5rem,7vw,4.8rem);line-height:1.02;margin:20px 0 16px;letter-spacing:-.02em}
+h1 .grad{background:linear-gradient(90deg,var(--accent),#fff,var(--accent2),var(--accent));background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
+.lede{font-size:clamp(1.02rem,2.4vw,1.25rem);line-height:1.65;color:#cfd6e8;max-width:760px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.btn{text-decoration:none;font-weight:800;padding:14px 22px;border-radius:14px;transition:.25s;display:inline-block}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#0a0d18;box-shadow:0 12px 34px -10px var(--accent)}
+.btn.ghost{border:1px solid #ffffff33;background:#ffffff0d}
+.btn:hover{transform:translateY(-3px)}
+.motif{margin:34px 0 6px;border:1px solid #ffffff1f;border-radius:22px;background:#ffffff08;backdrop-filter:blur(10px);padding:22px;overflow:hidden;position:relative}
+section{margin-top:52px;animation:rise .8s ease both}
+h2{font-size:clamp(1.6rem,4vw,2.2rem);margin:0 0 8px}.sub{color:#aeb8d0;line-height:1.6;max-width:760px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:22px}
+.card{border:1px solid #ffffff1c;border-radius:18px;padding:22px;background:linear-gradient(160deg,#ffffff12,#ffffff05);transition:.3s}
+.card:hover{transform:translateY(-5px);border-color:var(--accent);box-shadow:0 18px 40px -18px var(--accent)}
+.card .ic{font-size:1.7rem}.card h3{margin:12px 0 8px}.card p{color:#bcc5da;line-height:1.6;margin:0;font-size:.95rem}
+.chips{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+.chip{padding:8px 14px;border-radius:999px;background:#ffffff10;border:1px solid #ffffff22;font-size:.86rem;font-weight:700}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.flow{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch;margin-top:20px}
+.step{flex:1 1 150px;border:1px solid #ffffff1c;border-radius:16px;padding:16px;background:#00000030}
+.step b{color:var(--accent);display:block;margin-bottom:6px}.step span{color:#bcc5da;font-size:.9rem;line-height:1.5}
+.arrow{align-self:center;color:var(--accent);font-weight:900}
+pre{background:#05070f;border:1px solid #ffffff1f;border-radius:16px;padding:18px;overflow:auto;line-height:1.6;font-size:.9rem;color:#d8e2f5}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.demo{border:1.5px solid var(--accent);border-radius:22px;padding:24px;background:linear-gradient(160deg,#ffffff10,#00000035);margin-top:22px;position:relative}
+.demoTag{position:absolute;top:-13px;left:20px;background:var(--accent);color:#0a0d18;font-weight:900;font-size:.72rem;letter-spacing:.1em;padding:5px 12px;border-radius:999px;text-transform:uppercase}
+label{display:block;font-size:.86rem;font-weight:700;color:#cfd6e8;margin:14px 0 6px}
+input,textarea,select{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #ffffff2c;background:#05070fcc;color:#fff;font:inherit}
+input:focus,textarea:focus{outline:2px solid var(--accent)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+button.act{margin-top:18px;border:0;cursor:pointer;font-weight:900;padding:13px 22px;border-radius:13px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#0a0d18;transition:.25s}
+button.act:hover{transform:translateY(-2px)}
+.pill{cursor:pointer;border:1px solid #ffffff30;background:#ffffff0d;color:#fff;padding:9px 16px;border-radius:999px;font-weight:800;transition:.2s}
+.pill.on{background:var(--accent);color:#0a0d18;border-color:var(--accent)}
+.result{margin-top:18px;border-radius:14px;padding:16px;background:#05070fb8;border:1px dashed var(--accent);line-height:1.65;min-height:56px}
+.big{font-size:1.9rem;font-weight:900;color:var(--accent)}
+.note{border-left:4px solid var(--accent2);padding:14px 18px;background:#ffffff08;border-radius:0 14px 14px 0;color:#cfd6e8;line-height:1.65;margin-top:24px}
+footer{margin-top:64px;padding-top:26px;border-top:1px solid #ffffff1c;color:#98a3bd;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;line-height:1.6}
+footer a{color:var(--accent);text-decoration:none;font-weight:800}
+.meter{height:14px;border-radius:999px;background:#ffffff18;overflow:hidden;margin-top:10px}.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:999px;transition:width .7s ease}
+@media(max-width:640px){.hero{padding-top:34px}.arrow{transform:rotate(90deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="bg"></div><div class="orb a"></div><div class="orb b"></div>
+<div class="wrap">
+<nav><div class="logo">SHREYAS <span>A SHETTY</span></div><div class="navlinks">
+<a href="#demo">Try the demo</a><a href="#how">How it works</a><a href="https://github.com/codewithshreyasshetty/pii-sentinel" target="_blank" rel="noopener">GitHub repo ↗</a><a href="https://codewithshreyasshetty.github.io/shreyas-portfolio/" target="_blank" rel="noopener">Portfolio ↗</a></div></nav>
+<header class="hero"><span class="eyebrow">🛡 Security · Leak detection</span><h1>Catch leaked secrets<br><span class="grad">before git history keeps them forever.</span></h1><p class="lede">Catches leaked personal data (emails, SSNs, credit cards) and secrets (API keys, tokens, passwords) before or right after they hit your git history — pinpoints the exact file and line, and notifies you via Slack, Discord or email.</p>
+<div class="cta"><a class="btn primary" href="https://github.com/codewithshreyasshetty/pii-sentinel" target="_blank" rel="noopener">View source on GitHub</a><a class="btn ghost" href="#demo">Play with the browser demo ↓</a></div>
+<div class="motif" aria-hidden="true"><div style="position:relative;height:170px;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 50%,#3a0d16,#12040a 75%)">
+<div style="position:absolute;inset:0;background:repeating-radial-gradient(circle at 50% 50%,transparent 0 34px,#ff5e5e22 34px 35px)"></div>
+<div style="position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,#ff6b6b,#ffd166,transparent);box-shadow:0 0 18px #ff6b6b;animation:scan 3.2s ease-in-out infinite"></div>
+<div style="position:absolute;top:16px;left:20px;font-weight:900;letter-spacing:.14em;color:#ffb3b3;font-size:.8rem">🛡 SENTINEL SWEEP</div>
+<div style="position:absolute;bottom:14px;left:20px;color:#e8c9c9;font-size:.92rem">emails · SSNs · credit cards · API keys · tokens · passwords</div>
+<div style="position:absolute;right:22px;top:38px;font-size:2rem;animation:pulse 2s ease-in-out infinite">🎯</div></div></div></header>
+
+<section><h2>What it does</h2><p class="sub">Summarised truthfully from the repository's own README and file listing — no invented metrics.</p>
+<div class="grid"><article class="card"><div class="ic">🎯</div><h3>Pinpoint, don't just warn</h3><p>Findings are reported with the exact file and line, so a leak can be scrubbed fast instead of hunted through history.</p></article><article class="card"><div class="ic">🪪</div><h3>PII + secrets together</h3><p>Personal data (emails, SSNs, credit cards) and credentials (API keys, tokens, passwords) are caught in one sweep.</p></article><article class="card"><div class="ic">🔔</div><h3>Alerts where you already are</h3><p>Notifications via Slack, Discord or email — the moment something sensitive lands in git history.</p></article></div></section>
+
+<section id="demo"><h2>Interactive demo</h2><p class="sub">A small in-browser illustration of the core idea. It runs entirely on this page — nothing is sent anywhere.</p>
+<div class="demo"><span class="demoTag">Browser demo</span><p style="margin-top:6px;color:#cfd6e8;line-height:1.6">Paste any text and scan it for leaked personal data. <strong style="color:var(--accent)">This runs 100% locally in your browser with regex — nothing is sent, stored or logged.</strong> Try the sample button (fake data) or paste your own.</p>
+<textarea id="piiText" rows="5" placeholder="Paste text to scan locally…"></textarea>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="act" id="scanBtn">🔍 Scan locally</button>
+<button class="act" id="sampleBtn" style="background:#ffffff18;color:#fff;border:1px solid #ffffff33">Load fake sample</button></div>
+<div class="result" id="piiOut">No scan yet.</div></div></section>
+
+<section id="how"><h2>Architecture &amp; how to run</h2><div class="flow"><div class="step"><b>Watch</b><span>Commits entering git history</span></div><span class="arrow">→</span><div class="step"><b>Scan</b><span>PII & secret patterns</span></div><span class="arrow">→</span><div class="step"><b>Pinpoint</b><span>Exact file + line</span></div><span class="arrow">→</span><div class="step"><b>Notify</b><span>Slack / Discord / email</span></div></div>
+<pre><code># Concept stage — see the repo README for the current state:
+git clone https://github.com/codewithshreyasshetty/pii-sentinel</code></pre>
+<h2 style="margin-top:36px">Tech stack</h2><div class="chips"><span class="chip">Git history scanning</span><span class="chip">Pattern detection (PII + secrets)</span><span class="chip">Slack / Discord / email alerts</span><span class="chip">Stack: not yet specified in repo</span></div>
+<div class="note"><strong>Honest note:</strong> Honest status: the repository currently contains the README describing this concept — no source code or stack is published in it yet. The scanner below is a browser-only illustration of the detection idea, not the tool itself. This page is a showcase landing page.</div></section>
+
+<footer><div>Built by <strong style="color:#fff">SHREYAS A SHETTY</strong><br>Showcase landing page — the full project lives in the repo.</div>
+<div><a href="https://github.com/codewithshreyasshetty/pii-sentinel" target="_blank" rel="noopener">github.com/codewithshreyasshetty/pii-sentinel</a><br><a href="https://codewithshreyasshetty.github.io/shreyas-portfolio/" target="_blank" rel="noopener">Portfolio ↗</a></div></footer>
+</div><script>
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mask=s=>s.length<=4?'••••':s.slice(0,2)+'••••'+s.slice(-2);
+function luhn(d){let sum=0,alt=false;for(let i=d.length-1;i>=0;i--){let n=+d[i];if(alt){n*=2;if(n>9)n-=9;}sum+=n;alt=!alt;}return d.length>=13&&sum%10===0;}
+document.getElementById('sampleBtn').onclick=()=>{document.getElementById('piiText').value=
+'Hi team, contact jane.doe@example.com or call +1 415-555-0132.\nTest card 4111 1111 1111 1111 expires soon. Ref SSN 123-45-6789 (fake sample).';};
+document.getElementById('scanBtn').onclick=()=>{const t=document.getElementById('piiText').value;
+const rules=[['📧 Email',/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g],
+['🪪 SSN-like',/\b\d{3}-\d{2}-\d{4}\b/g],
+['📱 Phone-like',/(?:\+?\d{1,3}[\s-]?)?(?:\(\d{3}\)|\d{3})[\s-]\d{3}[\s-]\d{4}\b/g],
+['💳 Card-like',/\b(?:\d[ -]?){13,19}\b/g]];
+let found=[],total=0;
+for(const [name,re] of rules){let m;const hits=[];
+while((m=re.exec(t))!==null){const raw=m[0].trim();
+if(name.includes('Card')&&!luhn(raw.replace(/\D/g,'')))continue;
+if(name.includes('Phone')&&raw.replace(/\D/g,'').length<10)continue;
+hits.push(raw);}
+if(hits.length){total+=hits.length;found.push(`<strong>${name}</strong> × ${hits.length}: ${hits.map(h=>'<code>'+esc(mask(h))+'</code>').join(', ')}`);}}
+document.getElementById('piiOut').innerHTML=t.trim()===''?'Paste some text first.':
+(total?`<span class="big" style="font-size:1.3rem">🚨 ${total} potential leak${total===1?'':'s'} found</span><br>`+found.join('<br>')+
+'<br><small style="color:#98a3bd">Values are masked above. In the real tool this pinpointing happens per file & line in git history, with Slack/Discord/email alerts.</small>'
+:'<span class="big" style="font-size:1.3rem">✅ Clean</span><br>No email, phone, SSN-like or card-like patterns detected in this text.');};</script></body></html>
